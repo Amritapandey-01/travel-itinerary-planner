@@ -29,3 +29,12 @@ function getTrips() {
 function saveTrips(trips) {
   localStorage.setItem("trips", JSON.stringify(trips));
 }
+// Guide profiles: one array holding every guide's profile.
+// Each profile has an ownerEmail, so each guide sees only their own.
+function getGuideProfiles() {
+  return JSON.parse(localStorage.getItem("guideProfiles")) || [];
+}
+
+function saveGuideProfiles(profiles) {
+  localStorage.setItem("guideProfiles", JSON.stringify(profiles));
+}

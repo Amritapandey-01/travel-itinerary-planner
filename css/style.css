@@ -186,3 +186,9 @@ section + section {
   margin: 0;
   color: #4a5d6b;
 }
+input[type="tel"] {
+  padding: 0.6rem;
+  border: 1px solid #b8c7d3;
+  border-radius: 6px;
+  font-size: 1rem;
+}
