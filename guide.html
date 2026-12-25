@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide Dashboard - Travel Itinerary Planner</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/guard.js"></script>
+  <script>
+    // Runs before the page is shown, so visitors who don't belong here never see it
+    requireRole("guide");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <span id="welcome"></span>
+    <button type="button" id="logout-btn">Logout</button>
+  </header>
+
+  <main class="page">
+    <h2>My Tour Packages</h2>
+    <p>Your profile and package builder will appear here in a later step.</p>
+  </main>
+
+  <script src="js/guide.js"></script>
+</body>
+</html>
