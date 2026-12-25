@@ -19,8 +19,41 @@
   </header>
 
   <main class="page">
-    <h2>My Tour Packages</h2>
-    <p>Your profile and package builder will appear here in a later step.</p>
+    <section>
+      <h2 id="form-title">Create your guide profile</h2>
+      <form id="profile-form">
+        <label>
+          Full name
+          <input type="text" id="profile-name" required>
+        </label>
+        <label>
+          City you guide in
+          <input type="text" id="profile-city" placeholder="Goa" required>
+        </label>
+        <label>
+          Languages you speak (separate with commas)
+          <input type="text" id="profile-languages" placeholder="English, Hindi, Konkani" required>
+        </label>
+        <div class="form-row">
+          <label>
+            Phone number
+            <input type="tel" id="profile-phone" placeholder="+91 98765 43210">
+          </label>
+          <label>
+            Email (from your account)
+            <input type="email" id="profile-email" readonly>
+          </label>
+        </div>
+        <button type="submit">Save profile</button>
+      </form>
+      <p id="profile-message" class="message" role="alert"></p>
+    </section>
+
+    <section>
+      <h2>My profile</h2>
+      <div id="profile-view"></div>
+      <p id="empty-profile" class="empty-state">You haven't saved a profile yet.</p>
+    </section>
   </main>
 
   <script src="js/guide.js"></script>
