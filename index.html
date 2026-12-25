@@ -3,12 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Travel Itinerary Planner</title>
+  <title>Travel Itinerary Planner - Login</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Travel Itinerary Planner</h1>
-  <p>Plan your trip day by day.</p>
-  <script src="js/app.js"></script>
+  <main class="auth-card">
+    <h1>Travel Itinerary Planner</h1>
+
+    <div class="tabs">
+      <button type="button" id="show-login" class="tab active">Login</button>
+      <button type="button" id="show-signup" class="tab">Sign up</button>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form">
+      <label>
+        Email
+        <input type="email" id="login-email" required>
+      </label>
+      <label>
+        Password
+        <input type="password" id="login-password" required>
+      </label>
+      <button type="submit">Login</button>
+    </form>
+
+    <!-- Sign up form -->
+    <form id="signup-form" class="hidden">
+      <label>
+        Full name
+        <input type="text" id="signup-name" required>
+      </label>
+      <label>
+        Email
+        <input type="email" id="signup-email" required>
+      </label>
+      <label>
+        Password (at least 6 characters)
+        <input type="password" id="signup-password" minlength="6" required>
+      </label>
+      <fieldset>
+        <legend>I am a</legend>
+        <label><input type="radio" name="role" value="tourist" required> Tourist</label>
+        <label><input type="radio" name="role" value="guide" required> Guide</label>
+      </fieldset>
+      <button type="submit">Create account</button>
+    </form>
+
+    <p id="message" class="message" role="alert"></p>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>
