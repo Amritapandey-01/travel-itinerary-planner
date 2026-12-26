@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Itineraries - Travel Itinerary Planner</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/guard.js"></script>
+  <script>
+    // Runs before the page is shown, so visitors who don't belong here never see it
+    requireRole("tourist");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="tourist.html" class="back-link">← My trips</a>
+    <span id="welcome"></span>
+    <button type="button" id="logout-btn">Logout</button>
+  </header>
+
+  <main class="page">
+    <h2>Guide itineraries</h2>
+    <p class="empty-state">Pick a start date and click "Use this itinerary" to copy a plan into your trips. Changes to your copy won't affect the guide's original.</p>
+
+    <label>
+      Filter by destination
+      <input type="text" id="filter-destination" placeholder="Goa">
+    </label>
+
+    <p id="browse-message" class="message" role="alert"></p>
+
+    <ul id="package-list" class="trip-list"></ul>
+    <p id="empty-state" class="empty-state">No guide itineraries match your search yet.</p>
+  </main>
+
+  <script src="js/browse.js"></script>
+</body>
+</html>
