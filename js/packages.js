@@ -1,4 +1,4 @@
-// packages.js - create and list tour packages on packages.html
+// packages.js - create, list, publish, and unpublish tour packages on packages.html
 
 const currentUser = getCurrentUser();
 
@@ -50,12 +50,13 @@ packageForm.addEventListener("submit", (event) => {
   packages.push({
     id: Date.now().toString(),
     ownerEmail: currentUser.email,
+    guideName: currentUser.name,
     title,
     destination,
     days,
     price,
     activities: [],
-    published: false // Phase 3 adds the publish button
+    published: false // packages start as drafts
   });
   savePackages(packages);
 
@@ -64,7 +65,29 @@ packageForm.addEventListener("submit", (event) => {
   renderPackages();
 });
 
-// Draw the guide's packages
+// Publish or unpublish a package. Tourists see only published packages.
+function togglePublished(packageId) {
+  const pkg = getPackageById(packageId);
+  if (!pkg || pkg.ownerEmail !== currentUser.email) {
+    return;
+  }
+
+  // A package with no activities would show tourists nothing useful
+  if (!pkg.published && pkg.activities.length === 0) {
+    showPackageMessage("Add at least one activity before publishing.", true);
+    return;
+  }
+
+  pkg.published = !pkg.published;
+  updatePackage(pkg);
+  showPackageMessage(
+    pkg.published ? "Package published. Tourists can now see it." : "Package unpublished. Tourists can no longer see it.",
+    false
+  );
+  renderPackages();
+}
+
+// Draw the guide's packages, with status, edit link, and publish button
 function renderPackages() {
   const myPackages = getPackages().filter(pkg => pkg.ownerEmail === currentUser.email);
 
@@ -82,11 +105,20 @@ function renderPackages() {
     const details = document.createElement("p");
     details.textContent = `${pkg.destination} | ${pkg.days} day(s) | ₹${pkg.price.toLocaleString("en-IN")} per person | ${pkg.published ? "Published" : "Draft"}`;
 
-    const link = document.createElement("a");
-    link.href = `package.html?id=${pkg.id}`;
-    link.textContent = "Edit itinerary";
+    const buttons = document.createElement("div");
+    buttons.className = "button-row";
 
-    item.append(title, details, link);
+    const editLink = document.createElement("a");
+    editLink.href = `package.html?id=${pkg.id}`;
+    editLink.textContent = "Edit itinerary";
+
+    const publishBtn = document.createElement("button");
+    publishBtn.type = "button";
+    publishBtn.textContent = pkg.published ? "Unpublish" : "Publish";
+    publishBtn.addEventListener("click", () => togglePublished(pkg.id));
+
+    buttons.append(editLink, publishBtn);
+    item.append(title, details, buttons);
     packageList.appendChild(item);
   });
 }
