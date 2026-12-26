@@ -1,4 +1,4 @@
-// trip.js - one trip's day-by-day activities and budget, on trip.html
+// trip.js - one trip's day-by-day activities, budget, Maps links, and printing, on trip.html
 
 const currentUser = getCurrentUser();
 
@@ -16,6 +16,7 @@ const activitySubmit = document.getElementById("activity-submit");
 const cancelEditBtn = document.getElementById("cancel-edit");
 const activityMessage = document.getElementById("activity-message");
 const daySelect = document.getElementById("activity-day");
+const printBtn = document.getElementById("print-btn");
 
 // The trip id comes from the link, for example trip.html?id=1700000000000
 const tripId = new URLSearchParams(window.location.search).get("id");
@@ -37,6 +38,9 @@ document.getElementById("logout-btn").addEventListener("click", () => {
   logout();
   window.location.href = "index.html";
 });
+
+// Open the browser's print dialog. Choose "Save as PDF" as the destination to export.
+printBtn.addEventListener("click", () => window.print());
 
 if (!trip) {
   notFound.classList.remove("hidden");
@@ -174,7 +178,22 @@ function deleteActivity(activityId) {
   renderDays();
 }
 
-// Draw one card for an activity, with Edit and Delete buttons
+// Link to a Google Maps search for the activity. Needs no API key.
+function createMapLink(activity) {
+  // Use the location if it's filled in, otherwise the activity title, plus the destination
+  const place = activity.location || activity.title;
+  const query = encodeURIComponent(`${place} ${trip.destination}`);
+
+  const link = document.createElement("a");
+  link.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+  link.target = "_blank"; // open in a new tab
+  link.rel = "noopener";  // stop the new tab from controlling this page
+  link.textContent = "Open in Google Maps";
+  link.className = "map-link no-print";
+  return link;
+}
+
+// Draw one card for an activity, with a Maps link and Edit and Delete buttons
 function createActivityCard(activity) {
   const card = document.createElement("div");
   card.className = "trip-card";
@@ -186,7 +205,7 @@ function createActivityCard(activity) {
   const details = document.createElement("p");
   details.textContent = `${activity.location || "No location"} | ₹${activity.cost.toLocaleString("en-IN")}`;
 
-  card.append(title, details);
+  card.append(title, details, createMapLink(activity));
 
   if (activity.notes) {
     const notes = document.createElement("p");
@@ -195,7 +214,7 @@ function createActivityCard(activity) {
   }
 
   const buttons = document.createElement("div");
-  buttons.className = "button-row";
+  buttons.className = "button-row no-print";
 
   const editBtn = document.createElement("button");
   editBtn.type = "button";

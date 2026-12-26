@@ -13,7 +13,7 @@
   </script>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar no-print">
     <a href="tourist.html" class="back-link">← My trips</a>
     <span id="welcome"></span>
     <button type="button" id="logout-btn">Logout</button>
@@ -27,7 +27,11 @@
       <p id="trip-details" class="empty-state"></p>
       <p id="budget-total" class="budget"></p>
 
-      <section>
+      <div class="button-row no-print">
+        <button type="button" id="print-btn">Print or save as PDF</button>
+      </div>
+
+      <section class="no-print">
         <h3 id="activity-form-title">Add an activity</h3>
         <form id="activity-form">
           <div class="form-row">

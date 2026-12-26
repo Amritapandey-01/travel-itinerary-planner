@@ -258,3 +258,40 @@ input[type="time"] {
   border-radius: 6px;
   font-size: 1rem;
 }
+.map-link {
+  display: inline-block;
+  margin-top: 0.3rem;
+  color: #2a7ab0;
+  font-size: 0.95rem;
+}
+
+@media print {
+  body {
+    background: #fff;
+    padding: 0;
+  }
+
+  .page {
+    box-shadow: none;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .trip-card,
+  .day-block {
+    break-inside: avoid;
+  }
+
+  .trip-card {
+    border: 1px solid #999;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+}
