@@ -38,3 +38,13 @@ function getGuideProfiles() {
 function saveGuideProfiles(profiles) {
   localStorage.setItem("guideProfiles", JSON.stringify(profiles));
 }
+// Find one trip by its id
+function getTripById(tripId) {
+  return getTrips().find(trip => trip.id === tripId);
+}
+
+// Save a changed trip by replacing the old copy that has the same id
+function updateTrip(updatedTrip) {
+  const trips = getTrips().map(trip => trip.id === updatedTrip.id ? updatedTrip : trip);
+  saveTrips(trips);
+}

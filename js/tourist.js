@@ -58,7 +58,8 @@ tripForm.addEventListener("submit", (event) => {
     name,
     destination,
     startDate,
-    endDate
+    endDate,
+    activities: []
   });
   saveTrips(trips);
 
@@ -85,7 +86,11 @@ function renderTrips() {
     const details = document.createElement("p");
     details.textContent = `${trip.destination} | ${trip.startDate} to ${trip.endDate} | ${countDays(trip.startDate, trip.endDate)} day(s)`;
 
-    item.append(title, details);
+    const link = document.createElement("a");
+    link.href = `trip.html?id=${trip.id}`;
+    link.textContent = "Open itinerary";
+
+    item.append(title, details, link);
     tripList.appendChild(item);
   });
 }
