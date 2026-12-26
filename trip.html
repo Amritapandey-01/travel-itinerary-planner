@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip Itinerary - Travel Itinerary Planner</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/guard.js"></script>
+  <script>
+    // Runs before the page is shown, so visitors who don't belong here never see it
+    requireRole("tourist");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="tourist.html" class="back-link">← My trips</a>
+    <span id="welcome"></span>
+    <button type="button" id="logout-btn">Logout</button>
+  </header>
+
+  <main class="page">
+    <p id="not-found" class="message error hidden">Trip not found.</p>
+
+    <div id="trip-content">
+      <h2 id="trip-title"></h2>
+      <p id="trip-details" class="empty-state"></p>
+      <p id="budget-total" class="budget"></p>
+
+      <section>
+        <h3 id="activity-form-title">Add an activity</h3>
+        <form id="activity-form">
+          <div class="form-row">
+            <label>
+              Title
+              <input type="text" id="activity-title" placeholder="Visit Fort Aguada" required>
+            </label>
+            <label>
+              Day
+              <select id="activity-day" required></select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              Time
+              <input type="time" id="activity-time">
+            </label>
+            <label>
+              Cost (₹)
+              <input type="number" id="activity-cost" min="0" step="1" value="0">
+            </label>
+          </div>
+          <label>
+            Location
+            <input type="text" id="activity-location" placeholder="Candolim, Goa">
+          </label>
+          <label>
+            Notes
+            <textarea id="activity-notes" rows="2" placeholder="Carry water"></textarea>
+          </label>
+          <div class="button-row">
+            <button type="submit" id="activity-submit">Add activity</button>
+            <button type="button" id="cancel-edit" class="secondary hidden">Cancel</button>
+          </div>
+        </form>
+        <p id="activity-message" class="message" role="alert"></p>
+      </section>
+
+      <section>
+        <h3>Day by day</h3>
+        <div id="days"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/trip.js"></script>
+</body>
+</html>
