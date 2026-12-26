@@ -48,3 +48,21 @@ function updateTrip(updatedTrip) {
   const trips = getTrips().map(trip => trip.id === updatedTrip.id ? updatedTrip : trip);
   saveTrips(trips);
 }
+// Tour packages built by guides. Each package has an ownerEmail, so each guide sees only their own.
+function getPackages() {
+  return JSON.parse(localStorage.getItem("packages")) || [];
+}
+
+function savePackages(packages) {
+  localStorage.setItem("packages", JSON.stringify(packages));
+}
+
+function getPackageById(packageId) {
+  return getPackages().find(pkg => pkg.id === packageId);
+}
+
+// Save a changed package by replacing the old copy that has the same id
+function updatePackage(updatedPackage) {
+  const packages = getPackages().map(pkg => pkg.id === updatedPackage.id ? updatedPackage : pkg);
+  savePackages(packages);
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tour Packages - Travel Itinerary Planner</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/guard.js"></script>
+  <script>
+    // Runs before the page is shown, so visitors who don't belong here never see it
+    requireRole("guide");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="guide.html" class="back-link">← Dashboard</a>
+    <span id="welcome"></span>
+    <button type="button" id="logout-btn">Logout</button>
+  </header>
+
+  <main class="page">
+    <section>
+      <h2>Create a tour package</h2>
+      <form id="package-form">
+        <label>
+          Package title
+          <input type="text" id="package-title" placeholder="Goa beaches and forts" required>
+        </label>
+        <label>
+          Destination
+          <input type="text" id="package-destination" placeholder="Goa, India" required>
+        </label>
+        <div class="form-row">
+          <label>
+            Duration (days)
+            <input type="number" id="package-days" min="1" max="30" step="1" required>
+          </label>
+          <label>
+            Price per person (₹)
+            <input type="number" id="package-price" min="0" step="1" required>
+          </label>
+        </div>
+        <button type="submit">Create package</button>
+      </form>
+      <p id="package-message" class="message" role="alert"></p>
+    </section>
+
+    <section>
+      <h2>My packages</h2>
+      <ul id="package-list" class="trip-list"></ul>
+      <p id="empty-state" class="empty-state">No packages yet. Create your first one above.</p>
+    </section>
+  </main>
+
+  <script src="js/packages.js"></script>
+</body>
+</html>
