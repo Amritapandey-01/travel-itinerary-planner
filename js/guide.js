@@ -1,4 +1,4 @@
-// guide.js - profile form and saved profile on guide.html
+// guide.js - dashboard stats and profile form on guide.html
 
 const currentUser = getCurrentUser();
 
@@ -8,6 +8,7 @@ const profileMessage = document.getElementById("profile-message");
 const profileView = document.getElementById("profile-view");
 const emptyProfile = document.getElementById("empty-profile");
 const formTitle = document.getElementById("form-title");
+const profileStatus = document.getElementById("profile-status");
 
 // If the guard redirected the user, currentUser is null, so skip the page code
 if (currentUser) {
@@ -15,6 +16,7 @@ if (currentUser) {
   document.getElementById("profile-name").value = currentUser.name;
   document.getElementById("profile-email").value = currentUser.email;
   loadProfile();
+  renderStats();
 }
 
 document.getElementById("logout-btn").addEventListener("click", () => {
@@ -40,6 +42,23 @@ function findMyProfile() {
   return getGuideProfiles().find(profile => profile.ownerEmail === currentUser.email);
 }
 
+// Count this guide's packages, and how many of them are published
+function renderStats() {
+  const myPackages = getPackages().filter(pkg => pkg.ownerEmail === currentUser.email);
+  const publishedCount = myPackages.filter(pkg => pkg.published).length;
+
+  document.getElementById("stat-packages").textContent = myPackages.length;
+  document.getElementById("stat-published").textContent = publishedCount;
+  document.getElementById("stat-drafts").textContent = myPackages.length - publishedCount;
+}
+
+// Tell the guide whether their profile is saved
+function updateProfileStatus(profile) {
+  profileStatus.textContent = profile
+    ? "Your profile is saved."
+    : "Your profile is incomplete. Add your details in the form below.";
+}
+
 // On page load, fill the form and show the saved profile
 function loadProfile() {
   const profile = findMyProfile();
@@ -50,6 +69,7 @@ function loadProfile() {
     document.getElementById("profile-phone").value = profile.phone;
     showProfile(profile);
   }
+  updateProfileStatus(profile);
 }
 
 profileForm.addEventListener("submit", (event) => {
@@ -79,6 +99,7 @@ profileForm.addEventListener("submit", (event) => {
 
   showProfileMessage("Profile saved.", false);
   showProfile(profile);
+  updateProfileStatus(profile);
 });
 
 // Draw the saved profile below the form
