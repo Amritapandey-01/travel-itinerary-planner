@@ -1,4 +1,4 @@
-// auth.js - handles the login and sign-up forms on index.html
+// auth.js - login and signup on index.html, using the backend API
 
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
@@ -24,59 +24,54 @@ function showMessage(text, isError) {
   message.className = isError ? "message error" : "message success";
 }
 
-// Turn a password into a SHA-256 hash so it isn't saved as plain text.
-// This is only demo-level protection. A real app hashes passwords on a server.
-async function hashPassword(password) {
-  const data = new TextEncoder().encode(password);
-  const buffer = await crypto.subtle.digest("SHA-256", data);
-  const bytes = Array.from(new Uint8Array(buffer));
-  return bytes.map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
 // Send each role to its own page
 function redirectByRole(role) {
   window.location.href = role === "guide" ? "guide.html" : "tourist.html";
 }
 
-// Sign up
+// Save the token and user details. The token is what the server checks on each request.
+function saveSession(data) {
+  setCurrentUser({ token: data.token, ...data.user });
+}
+
+// Sign up: the server checks the details, hashes the password, and returns a token
 signupForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const name = document.getElementById("signup-name").value.trim();
-  const email = document.getElementById("signup-email").value.trim().toLowerCase();
+  const email = document.getElementById("signup-email").value.trim();
   const password = document.getElementById("signup-password").value;
   const role = document.querySelector('input[name="role"]:checked').value;
 
-  const users = getUsers();
-  if (users.some(user => user.email === email)) {
-    showMessage("An account with this email already exists. Try logging in.", true);
-    return;
+  showMessage("Please wait...", false);
+  try {
+    const data = await apiRequest("/auth/signup", {
+      method: "POST",
+      body: JSON.stringify({ name, email, password, role })
+    });
+    saveSession(data);
+    redirectByRole(data.user.role);
+  } catch (error) {
+    showMessage(error.message, true);
   }
-
-  const passwordHash = await hashPassword(password);
-  users.push({ name, email, passwordHash, role });
-  saveUsers(users);
-
-  setCurrentUser({ name, email, role });
-  redirectByRole(role);
 });
 
-// Login
+// Login: the server compares the password with the stored hash
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = document.getElementById("login-email").value.trim().toLowerCase();
+  const email = document.getElementById("login-email").value.trim();
   const password = document.getElementById("login-password").value;
 
-  const user = getUsers().find(u => u.email === email);
-  const passwordHash = await hashPassword(password);
-
-  // Use the same message for both cases so the page doesn't reveal which emails exist
-  if (!user || user.passwordHash !== passwordHash) {
-    showMessage("Email or password is incorrect.", true);
-    return;
+  showMessage("Please wait...", false);
+  try {
+    const data = await apiRequest("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password })
+    });
+    saveSession(data);
+    redirectByRole(data.user.role);
+  } catch (error) {
+    showMessage(error.message, true);
   }
-
-  setCurrentUser({ name: user.name, email: user.email, role: user.role });
-  redirectByRole(user.role);
 });
