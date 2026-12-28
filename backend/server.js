@@ -8,6 +8,7 @@ const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
+const tripRoutes = require("./routes/trips");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -25,6 +26,8 @@ app.get("/api/health", (req, res) => {
 
 // Every route in routes/auth.js starts with /api/auth
 app.use("/api/auth", authRoutes);
+// Every route in routes/trips.js starts with /api/trips
+app.use("/api/trips", tripRoutes);
 
 async function start() {
   try {
