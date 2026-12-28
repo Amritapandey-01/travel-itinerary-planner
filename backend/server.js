@@ -1,4 +1,4 @@
-// server.js - starts the Express API and connects it to MongoDB
+// server.js - starts the Express API, connects it to MongoDB, and mounts the routes
 
 const path = require("path");
 // Load settings from backend/.env, wherever the command is run from
@@ -7,11 +7,12 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const authRoutes = require("./routes/auth");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());        // allow the front-end pages to call this server
+app.use(cors());         // allow the front-end pages to call this server
 app.use(express.json()); // read JSON sent in request bodies
 
 // A simple route to check that the server and database are working
@@ -21,6 +22,9 @@ app.get("/api/health", (req, res) => {
     database: mongoose.connection.readyState === 1 ? "connected" : "not connected"
   });
 });
+
+// Every route in routes/auth.js starts with /api/auth
+app.use("/api/auth", authRoutes);
 
 async function start() {
   try {
@@ -32,7 +36,7 @@ async function start() {
     });
   } catch (error) {
     console.error("Could not connect to MongoDB:", error.message);
-    process.exit(1); // stop the program if the database isn't reachable
+    process.exit(1); // stop if the database isn't reachable
   }
 }
 
