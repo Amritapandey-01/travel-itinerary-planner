@@ -42,16 +42,19 @@ function findMyProfile() {
   return getGuideProfiles().find(profile => profile.ownerEmail === currentUser.email);
 }
 
-// Count this guide's packages, and how many of them are published
-function renderStats() {
-  const myPackages = getPackages().filter(pkg => pkg.ownerEmail === currentUser.email);
-  const publishedCount = myPackages.filter(pkg => pkg.published).length;
+// Count this guide's packages, and how many are published. Loaded from the server.
+async function renderStats() {
+  try {
+    const myPackages = await fetchMyPackages();
+    const publishedCount = myPackages.filter(pkg => pkg.published).length;
 
-  document.getElementById("stat-packages").textContent = myPackages.length;
-  document.getElementById("stat-published").textContent = publishedCount;
-  document.getElementById("stat-drafts").textContent = myPackages.length - publishedCount;
+    document.getElementById("stat-packages").textContent = myPackages.length;
+    document.getElementById("stat-published").textContent = publishedCount;
+    document.getElementById("stat-drafts").textContent = myPackages.length - publishedCount;
+  } catch (error) {
+    showProfileMessage(error.message, true);
+  }
 }
-
 // Tell the guide whether their profile is saved
 function updateProfileStatus(profile) {
   profileStatus.textContent = profile

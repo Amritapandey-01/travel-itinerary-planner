@@ -57,3 +57,35 @@ async function saveTripChanges(tripId, trip) {
 async function removeTrip(tripId) {
   await apiRequest(`/trips/${tripId}`, { method: "DELETE" });
 }
+// Packages: guide pages and the tourist browse list
+
+async function fetchMyPackages() {
+  const data = await apiRequest("/packages/mine");
+  return data.packages;
+}
+
+async function fetchPublishedPackages() {
+  const data = await apiRequest("/packages/published");
+  return data.packages;
+}
+
+async function fetchPackage(packageId) {
+  const data = await apiRequest(`/packages/${packageId}`);
+  return data.package;
+}
+
+async function createPackage(pkg) {
+  const data = await apiRequest("/packages", {
+    method: "POST",
+    body: JSON.stringify(pkg)
+  });
+  return data.package;
+}
+
+async function savePackageChanges(packageId, pkg) {
+  const data = await apiRequest(`/packages/${packageId}`, {
+    method: "PUT",
+    body: JSON.stringify(pkg)
+  });
+  return data.package;
+}
