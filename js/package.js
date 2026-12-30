@@ -1,4 +1,4 @@
-// package.js - one tour package's day-by-day activities and price, on package.html
+// package.js - one package's activities and price summary, using the API
 
 const currentUser = getCurrentUser();
 
@@ -17,20 +17,15 @@ const cancelEditBtn = document.getElementById("cancel-edit");
 const activityMessage = document.getElementById("activity-message");
 const daySelect = document.getElementById("activity-day");
 
-// The package id comes from the link, for example package.html?id=1700000000000
+// The package id comes from the link, for example package.html?id=6b32...
 const packageId = new URLSearchParams(window.location.search).get("id");
 
-let pkg = null;        // the package being edited
+let pkg = null;        // the package being edited, loaded from the server
 let editingId = null;  // null while adding; the activity's id while editing
 
 if (currentUser) {
   welcome.textContent = `Welcome, ${currentUser.name}`;
-  pkg = getPackageById(packageId);
-
-  // A guide can open only their own packages
-  if (pkg && pkg.ownerEmail !== currentUser.email) {
-    pkg = null;
-  }
+  loadPackage();
 }
 
 document.getElementById("logout-btn").addEventListener("click", () => {
@@ -38,18 +33,40 @@ document.getElementById("logout-btn").addEventListener("click", () => {
   window.location.href = "index.html";
 });
 
-if (!pkg) {
-  notFound.classList.remove("hidden");
-  packageContent.classList.add("hidden");
-} else {
-  packageTitle.textContent = pkg.title;
-  packageDetails.textContent = `${pkg.destination} | ${pkg.days} day(s)`;
-  fillDayOptions();
-  renderDays();
+function showActivityMessage(text, isError) {
+  activityMessage.textContent = text;
+  activityMessage.className = isError ? "message error" : "message success";
+}
+
+// Load the package from the server. If the guide doesn't own it, the server returns 404.
+async function loadPackage() {
+  try {
+    pkg = await fetchPackage(packageId);
+    packageTitle.textContent = pkg.title;
+    packageDetails.textContent = `${pkg.destination} | ${pkg.days} day(s)`;
+    fillDayOptions();
+    renderDays();
+  } catch (error) {
+    notFound.textContent = error.message;
+    notFound.classList.remove("hidden");
+    packageContent.classList.add("hidden");
+  }
+}
+
+// Save the whole package to the server. Every add, edit, and delete goes through this.
+async function persistPackage() {
+  pkg = await savePackageChanges(pkg.id, {
+    title: pkg.title,
+    destination: pkg.destination,
+    days: pkg.days,
+    price: pkg.price,
+    published: pkg.published,
+    activities: pkg.activities
+  });
 }
 
 // Add or save an activity when the form is submitted
-activityForm.addEventListener("submit", (event) => {
+activityForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const title = document.getElementById("activity-title").value.trim();
@@ -71,28 +88,25 @@ activityForm.addEventListener("submit", (event) => {
   const wasEditing = editingId !== null;
 
   if (wasEditing) {
-    // Replace the activity being edited, keeping its id
     pkg.activities = pkg.activities.map(activity =>
       activity.id === editingId
         ? { ...activity, title, dayNumber, time, location, cost, notes }
         : activity
     );
   } else {
-    pkg.activities.push({
-      id: Date.now().toString(),
-      title,
-      dayNumber,
-      time,
-      location,
-      cost,
-      notes
-    });
+    // A temporary id is enough. The server gives the activity a real id when it saves.
+    pkg.activities.push({ id: "new", title, dayNumber, time, location, cost, notes });
   }
 
-  updatePackage(pkg);
-  resetActivityForm();
-  showActivityMessage(wasEditing ? "Activity updated." : "Activity added.", false);
-  renderDays();
+  try {
+    await persistPackage();
+    resetActivityForm();
+    showActivityMessage(wasEditing ? "Activity updated." : "Activity added.", false);
+    renderDays();
+  } catch (error) {
+    showActivityMessage(error.message, true);
+    await loadPackage(); // reload so the screen matches the saved data
+  }
 });
 
 // Leave edit mode without saving
@@ -100,11 +114,6 @@ cancelEditBtn.addEventListener("click", () => {
   resetActivityForm();
   showActivityMessage("", false);
 });
-
-function showActivityMessage(text, isError) {
-  activityMessage.textContent = text;
-  activityMessage.className = isError ? "message error" : "message success";
-}
 
 // Fill the Day dropdown with one option per day in the package
 function fillDayOptions() {
@@ -142,16 +151,22 @@ function resetActivityForm() {
   cancelEditBtn.classList.add("hidden");
 }
 
-function deleteActivity(activityId) {
+async function deleteActivity(activityId) {
   if (!confirm("Delete this activity?")) {
     return;
   }
   pkg.activities = pkg.activities.filter(activity => activity.id !== activityId);
-  updatePackage(pkg);
   if (editingId === activityId) {
     resetActivityForm();
   }
-  renderDays();
+  try {
+    await persistPackage();
+    renderDays();
+  } catch (error) {
+    // A published package must keep at least one activity, so the server may refuse this
+    showActivityMessage(error.message, true);
+    await loadPackage();
+  }
 }
 
 // Draw one card for an activity, with Edit and Delete buttons

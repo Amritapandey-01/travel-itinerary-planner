@@ -1,4 +1,4 @@
-// packages.js - create, list, publish, and unpublish tour packages on packages.html
+// packages.js - the guide's package list, create form, and publish button, using the API
 
 const currentUser = getCurrentUser();
 
@@ -8,7 +8,6 @@ const packageMessage = document.getElementById("package-message");
 const packageList = document.getElementById("package-list");
 const emptyState = document.getElementById("empty-state");
 
-// If the guard redirected the user, currentUser is null, so skip the page code
 if (currentUser) {
   welcome.textContent = `Welcome, ${currentUser.name}`;
   renderPackages();
@@ -24,8 +23,8 @@ function showPackageMessage(text, isError) {
   packageMessage.className = isError ? "message error" : "message success";
 }
 
-// Create a package when the form is submitted
-packageForm.addEventListener("submit", (event) => {
+// Create a draft package when the form is submitted
+packageForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const title = document.getElementById("package-title").value.trim();
@@ -33,6 +32,7 @@ packageForm.addEventListener("submit", (event) => {
   const days = Number(document.getElementById("package-days").value);
   const price = Number(document.getElementById("package-price").value);
 
+  // The server repeats these checks. This gives quicker feedback.
   if (!title || !destination) {
     showPackageMessage("Title and destination cannot be empty.", true);
     return;
@@ -46,55 +46,45 @@ packageForm.addEventListener("submit", (event) => {
     return;
   }
 
-  const packages = getPackages();
-  packages.push({
-    id: Date.now().toString(),
-    ownerEmail: currentUser.email,
-    guideName: currentUser.name,
-    title,
-    destination,
-    days,
-    price,
-    activities: [],
-    published: false // packages start as drafts
-  });
-  savePackages(packages);
-
-  packageForm.reset();
-  showPackageMessage("Package created. Open it to add activities.", false);
-  renderPackages();
+  try {
+    await createPackage({ title, destination, days, price, activities: [] });
+    packageForm.reset();
+    showPackageMessage("Package created. Open it to add activities.", false);
+    await renderPackages();
+  } catch (error) {
+    showPackageMessage(error.message, true);
+  }
 });
 
-// Publish or unpublish a package. Tourists see only published packages.
-function togglePublished(packageId) {
-  const pkg = getPackageById(packageId);
-  if (!pkg || pkg.ownerEmail !== currentUser.email) {
-    return;
+// Publish or unpublish. The server refuses to publish a package with no activities.
+async function togglePublished(pkg) {
+  const nowPublished = !pkg.published;
+  try {
+    await savePackageChanges(pkg.id, { ...pkg, published: nowPublished });
+    showPackageMessage(
+      nowPublished ? "Package published. Tourists can now see it." : "Package unpublished. Tourists can no longer see it.",
+      false
+    );
+    await renderPackages();
+  } catch (error) {
+    showPackageMessage(error.message, true);
   }
-
-  // A package with no activities would show tourists nothing useful
-  if (!pkg.published && pkg.activities.length === 0) {
-    showPackageMessage("Add at least one activity before publishing.", true);
-    return;
-  }
-
-  pkg.published = !pkg.published;
-  updatePackage(pkg);
-  showPackageMessage(
-    pkg.published ? "Package published. Tourists can now see it." : "Package unpublished. Tourists can no longer see it.",
-    false
-  );
-  renderPackages();
 }
 
-// Draw the guide's packages, with status, edit link, and publish button
-function renderPackages() {
-  const myPackages = getPackages().filter(pkg => pkg.ownerEmail === currentUser.email);
+// Draw the guide's packages, loaded from the server
+async function renderPackages() {
+  let packages;
+  try {
+    packages = await fetchMyPackages();
+  } catch (error) {
+    showPackageMessage(error.message, true);
+    return;
+  }
 
   packageList.innerHTML = ""; // clear the old list before drawing it again
-  emptyState.classList.toggle("hidden", myPackages.length > 0);
+  emptyState.classList.toggle("hidden", packages.length > 0);
 
-  myPackages.forEach(pkg => {
+  packages.forEach(pkg => {
     const item = document.createElement("li");
     item.className = "trip-card";
 
@@ -115,7 +105,7 @@ function renderPackages() {
     const publishBtn = document.createElement("button");
     publishBtn.type = "button";
     publishBtn.textContent = pkg.published ? "Unpublish" : "Publish";
-    publishBtn.addEventListener("click", () => togglePublished(pkg.id));
+    publishBtn.addEventListener("click", () => togglePublished(pkg));
 
     buttons.append(editLink, publishBtn);
     item.append(title, details, buttons);
