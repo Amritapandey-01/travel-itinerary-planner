@@ -26,3 +26,34 @@ async function apiRequest(path, options = {}) {
   }
   return data;
 }
+// Trips: every function calls the server, which checks the login and saves to MongoDB
+
+async function fetchTrips() {
+  const data = await apiRequest("/trips");
+  return data.trips;
+}
+
+async function fetchTrip(tripId) {
+  const data = await apiRequest(`/trips/${tripId}`);
+  return data.trip;
+}
+
+async function createTrip(trip) {
+  const data = await apiRequest("/trips", {
+    method: "POST",
+    body: JSON.stringify(trip)
+  });
+  return data.trip;
+}
+
+async function saveTripChanges(tripId, trip) {
+  const data = await apiRequest(`/trips/${tripId}`, {
+    method: "PUT",
+    body: JSON.stringify(trip)
+  });
+  return data.trip;
+}
+
+async function removeTrip(tripId) {
+  await apiRequest(`/trips/${tripId}`, { method: "DELETE" });
+}

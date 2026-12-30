@@ -1,4 +1,4 @@
-// tourist.js - trip form and trip list on tourist.html
+// tourist.js - trip form and trip list on tourist.html, using the API
 
 const currentUser = getCurrentUser();
 
@@ -8,7 +8,6 @@ const tripMessage = document.getElementById("trip-message");
 const tripList = document.getElementById("trip-list");
 const emptyState = document.getElementById("empty-state");
 
-// If the guard redirected the user, currentUser is null, so skip the page code
 if (currentUser) {
   welcome.textContent = `Welcome, ${currentUser.name}`;
   renderTrips();
@@ -32,7 +31,7 @@ function countDays(startDate, endDate) {
 }
 
 // Create a trip when the form is submitted
-tripForm.addEventListener("submit", (event) => {
+tripForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const name = document.getElementById("trip-name").value.trim();
@@ -44,38 +43,36 @@ tripForm.addEventListener("submit", (event) => {
     showTripMessage("Trip name and destination cannot be empty.", true);
     return;
   }
-
   // Dates are stored as YYYY-MM-DD text, which sorts correctly when compared
   if (endDate < startDate) {
     showTripMessage("End date cannot be before the start date.", true);
     return;
   }
 
-  const trips = getTrips();
-  trips.push({
-    id: Date.now().toString(),
-    ownerEmail: currentUser.email,
-    name,
-    destination,
-    startDate,
-    endDate,
-    activities: []
-  });
-  saveTrips(trips);
-
-  tripForm.reset();
-  showTripMessage("Trip created.", false);
-  renderTrips();
+  try {
+    await createTrip({ name, destination, startDate, endDate, activities: [] });
+    tripForm.reset();
+    showTripMessage("Trip created.", false);
+    await renderTrips();
+  } catch (error) {
+    showTripMessage(error.message, true);
+  }
 });
 
-// Draw the logged-in tourist's trips on the page
-function renderTrips() {
-  const myTrips = getTrips().filter(trip => trip.ownerEmail === currentUser.email);
+// Draw the logged-in tourist's trips, loaded from the server
+async function renderTrips() {
+  let trips;
+  try {
+    trips = await fetchTrips();
+  } catch (error) {
+    showTripMessage(error.message, true);
+    return;
+  }
 
   tripList.innerHTML = ""; // clear the old list before drawing it again
-  emptyState.classList.toggle("hidden", myTrips.length > 0);
+  emptyState.classList.toggle("hidden", trips.length > 0);
 
-  myTrips.forEach(trip => {
+  trips.forEach(trip => {
     const item = document.createElement("li");
     item.className = "trip-card";
 

@@ -1,4 +1,4 @@
-// trip.js - one trip's day-by-day activities, budget, Maps links, and printing, on trip.html
+// trip.js - one trip's activities, budget, Maps links, and printing, using the API
 
 const currentUser = getCurrentUser();
 
@@ -18,20 +18,15 @@ const activityMessage = document.getElementById("activity-message");
 const daySelect = document.getElementById("activity-day");
 const printBtn = document.getElementById("print-btn");
 
-// The trip id comes from the link, for example trip.html?id=1700000000000
+// The trip id comes from the link, for example trip.html?id=6b32...
 const tripId = new URLSearchParams(window.location.search).get("id");
 
-let trip = null;       // the trip being viewed
+let trip = null;       // the trip being viewed, loaded from the server
 let editingId = null;  // null while adding; the activity's id while editing
 
 if (currentUser) {
   welcome.textContent = `Welcome, ${currentUser.name}`;
-  trip = getTripById(tripId);
-
-  // A tourist can open only their own trips
-  if (trip && trip.ownerEmail !== currentUser.email) {
-    trip = null;
-  }
+  loadTrip();
 }
 
 document.getElementById("logout-btn").addEventListener("click", () => {
@@ -42,22 +37,34 @@ document.getElementById("logout-btn").addEventListener("click", () => {
 // Open the browser's print dialog. Choose "Save as PDF" as the destination to export.
 printBtn.addEventListener("click", () => window.print());
 
-if (!trip) {
-  notFound.classList.remove("hidden");
-  tripContent.classList.add("hidden");
-} else {
-  // Trips created before this phase have no activities list yet
-  if (!trip.activities) {
-    trip.activities = [];
+// Load the trip from the server. If it doesn't belong to this user, the server returns 404.
+async function loadTrip() {
+  try {
+    trip = await fetchTrip(tripId);
+    tripTitle.textContent = trip.name;
+    tripDetails.textContent = `${trip.destination} | ${trip.startDate} to ${trip.endDate} | ${countDays(trip.startDate, trip.endDate)} day(s)`;
+    fillDayOptions();
+    renderDays();
+  } catch (error) {
+    notFound.textContent = error.message;
+    notFound.classList.remove("hidden");
+    tripContent.classList.add("hidden");
   }
-  tripTitle.textContent = trip.name;
-  tripDetails.textContent = `${trip.destination} | ${trip.startDate} to ${trip.endDate} | ${countDays(trip.startDate, trip.endDate)} day(s)`;
-  fillDayOptions();
-  renderDays();
+}
+
+// Save the whole trip to the server. Every add, edit, and delete goes through this.
+async function persistTrip() {
+  trip = await saveTripChanges(trip.id, {
+    name: trip.name,
+    destination: trip.destination,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    activities: trip.activities
+  });
 }
 
 // Add or save an activity when the form is submitted
-activityForm.addEventListener("submit", (event) => {
+activityForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const title = document.getElementById("activity-title").value.trim();
@@ -86,21 +93,19 @@ activityForm.addEventListener("submit", (event) => {
         : activity
     );
   } else {
-    trip.activities.push({
-      id: Date.now().toString(),
-      title,
-      dayNumber,
-      time,
-      location,
-      cost,
-      notes
-    });
+    // A temporary id is enough here. The server gives the activity a real id when it saves.
+    trip.activities.push({ id: "new", title, dayNumber, time, location, cost, notes });
   }
 
-  updateTrip(trip);
-  resetActivityForm();
-  showActivityMessage(wasEditing ? "Activity updated." : "Activity added.", false);
-  renderDays();
+  try {
+    await persistTrip();
+    resetActivityForm();
+    showActivityMessage(wasEditing ? "Activity updated." : "Activity added.", false);
+    renderDays();
+  } catch (error) {
+    showActivityMessage(error.message, true);
+    await loadTrip(); // reload from the server so the screen matches the saved data
+  }
 });
 
 // Leave edit mode without saving
@@ -166,16 +171,21 @@ function resetActivityForm() {
   cancelEditBtn.classList.add("hidden");
 }
 
-function deleteActivity(activityId) {
+async function deleteActivity(activityId) {
   if (!confirm("Delete this activity?")) {
     return;
   }
   trip.activities = trip.activities.filter(activity => activity.id !== activityId);
-  updateTrip(trip);
   if (editingId === activityId) {
     resetActivityForm();
   }
-  renderDays();
+  try {
+    await persistTrip();
+    renderDays();
+  } catch (error) {
+    showActivityMessage(error.message, true);
+    await loadTrip();
+  }
 }
 
 // Link to a Google Maps search for the activity. Needs no API key.
