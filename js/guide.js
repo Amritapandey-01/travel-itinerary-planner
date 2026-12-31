@@ -1,4 +1,4 @@
-// guide.js - dashboard stats and profile form on guide.html
+// guide.js - dashboard stats and profile form on guide.html, using the API
 
 const currentUser = getCurrentUser();
 
@@ -37,11 +37,6 @@ function parseLanguages(text) {
     .filter(language => language !== "");
 }
 
-// Find this guide's saved profile, if any
-function findMyProfile() {
-  return getGuideProfiles().find(profile => profile.ownerEmail === currentUser.email);
-}
-
 // Count this guide's packages, and how many are published. Loaded from the server.
 async function renderStats() {
   try {
@@ -55,6 +50,7 @@ async function renderStats() {
     showProfileMessage(error.message, true);
   }
 }
+
 // Tell the guide whether their profile is saved
 function updateProfileStatus(profile) {
   profileStatus.textContent = profile
@@ -62,20 +58,30 @@ function updateProfileStatus(profile) {
     : "Your profile is incomplete. Add your details in the form below.";
 }
 
-// On page load, fill the form and show the saved profile
-function loadProfile() {
-  const profile = findMyProfile();
-  if (profile) {
-    document.getElementById("profile-name").value = profile.name;
-    document.getElementById("profile-city").value = profile.city;
-    document.getElementById("profile-languages").value = profile.languages.join(", ");
-    document.getElementById("profile-phone").value = profile.phone;
-    showProfile(profile);
-  }
-  updateProfileStatus(profile);
+// Fill the form with a saved profile
+function fillForm(profile) {
+  document.getElementById("profile-name").value = profile.name;
+  document.getElementById("profile-city").value = profile.city;
+  document.getElementById("profile-languages").value = profile.languages.join(", ");
+  document.getElementById("profile-phone").value = profile.phone || "";
 }
 
-profileForm.addEventListener("submit", (event) => {
+// On page load, load the profile from the server and show it
+async function loadProfile() {
+  try {
+    const profile = await fetchGuideProfile();
+    if (profile) {
+      fillForm(profile);
+      showProfile(profile);
+    }
+    updateProfileStatus(profile);
+  } catch (error) {
+    showProfileMessage(error.message, true);
+  }
+}
+
+// Save the profile to the server when the form is submitted
+profileForm.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the page from reloading
 
   const name = document.getElementById("profile-name").value.trim();
@@ -88,21 +94,14 @@ profileForm.addEventListener("submit", (event) => {
     return;
   }
 
-  // Keep every other guide's profile, and replace this guide's profile with the new one
-  const otherProfiles = getGuideProfiles().filter(profile => profile.ownerEmail !== currentUser.email);
-  const profile = {
-    ownerEmail: currentUser.email,
-    name,
-    city,
-    languages,
-    phone,
-    email: currentUser.email
-  };
-  saveGuideProfiles([...otherProfiles, profile]);
-
-  showProfileMessage("Profile saved.", false);
-  showProfile(profile);
-  updateProfileStatus(profile);
+  try {
+    const profile = await saveGuideProfile({ name, city, languages, phone });
+    showProfileMessage("Profile saved.", false);
+    showProfile(profile);
+    updateProfileStatus(profile);
+  } catch (error) {
+    showProfileMessage(error.message, true);
+  }
 });
 
 // Draw the saved profile below the form
