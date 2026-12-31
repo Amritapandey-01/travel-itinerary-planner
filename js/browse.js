@@ -1,4 +1,4 @@
-// browse.js - tourists browse published guide packages and copy one into their trips
+// browse.js - tourists browse published guide packages and copy one into their trips, using the API
 
 const currentUser = getCurrentUser();
 
@@ -8,10 +8,11 @@ const browseMessage = document.getElementById("browse-message");
 const packageList = document.getElementById("package-list");
 const emptyState = document.getElementById("empty-state");
 
-// If the guard redirected the user, currentUser is null, so skip the page code
+let publishedPackages = []; // loaded once from the server, then filtered on this page
+
 if (currentUser) {
   welcome.textContent = `Welcome, ${currentUser.name}`;
-  renderPackages();
+  loadPackages();
 }
 
 document.getElementById("logout-btn").addEventListener("click", () => {
@@ -41,38 +42,48 @@ function calculateEndDate(startDate, days) {
   return toDateString(new Date(year, month - 1, day + days - 1));
 }
 
-// Only published packages whose destination matches the filter
-function getVisiblePackages() {
-  const search = filterInput.value.trim().toLowerCase();
-  return getPackages()
-    .filter(pkg => pkg.published)
-    .filter(pkg => pkg.destination.toLowerCase().includes(search));
+// Load every published package from the server
+async function loadPackages() {
+  try {
+    publishedPackages = await fetchPublishedPackages();
+    renderPackages();
+  } catch (error) {
+    showBrowseMessage(error.message, true);
+  }
 }
 
-// Copy a package into this tourist's trips. The copy gets new ids,
-// so changing it never changes the guide's original package.
-function useItinerary(pkg, startDate) {
-  const now = Date.now();
-  const trip = {
-    id: now.toString(),
-    ownerEmail: currentUser.email,
-    name: pkg.title,
-    destination: pkg.destination,
-    startDate,
-    endDate: calculateEndDate(startDate, pkg.days),
-    sourcePackageId: pkg.id,
-    activities: pkg.activities.map((activity, index) => ({
-      ...activity,
-      id: `${now}-${index}`
-    }))
-  };
+// Show only the packages whose destination matches the filter
+function getVisiblePackages() {
+  const search = filterInput.value.trim().toLowerCase();
+  return publishedPackages.filter(pkg => pkg.destination.toLowerCase().includes(search));
+}
 
-  const trips = getTrips();
-  trips.push(trip);
-  saveTrips(trips);
+// Copy a package into this tourist's trips through the API. The copied activities
+// leave out their ids, so the server gives the copy its own ids. Changing the copy
+// never changes the guide's original package.
+async function useItinerary(pkg, startDate) {
+  const copiedActivities = pkg.activities.map(activity => ({
+    title: activity.title,
+    dayNumber: activity.dayNumber,
+    time: activity.time,
+    location: activity.location,
+    cost: activity.cost,
+    notes: activity.notes
+  }));
 
-  // Open the new trip so the tourist can see it right away
-  window.location.href = `trip.html?id=${trip.id}`;
+  try {
+    const trip = await createTrip({
+      name: pkg.title,
+      destination: pkg.destination,
+      startDate,
+      endDate: calculateEndDate(startDate, pkg.days),
+      activities: copiedActivities
+    });
+    // Open the new trip so the tourist can see it right away
+    window.location.href = `trip.html?id=${trip.id}`;
+  } catch (error) {
+    showBrowseMessage(error.message, true);
+  }
 }
 
 // Draw the published packages, each with a start date picker and a copy button
