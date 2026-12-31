@@ -89,3 +89,17 @@ async function savePackageChanges(packageId, pkg) {
   });
   return data.package;
 }
+// Guide profile
+
+async function fetchGuideProfile() {
+  const data = await apiRequest("/profile");
+  return data.profile;
+}
+
+async function saveGuideProfile(profile) {
+  const data = await apiRequest("/profile", {
+    method: "PUT",
+    body: JSON.stringify(profile)
+  });
+  return data.profile;
+}
