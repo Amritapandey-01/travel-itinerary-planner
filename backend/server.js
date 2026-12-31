@@ -15,7 +15,14 @@ const profileRoutes = require("./routes/profile");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());         // allow the front-end pages to call this server
+// Only these websites may call the API from a browser
+app.use(cors({
+  origin: [
+    "https://amritapandey-01.github.io",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500"
+  ]
+}));
 app.use(express.json()); // read JSON sent in request bodies
 
 // A simple route to check that the server and database are working
