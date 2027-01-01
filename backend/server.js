@@ -6,6 +6,8 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const tripRoutes = require("./routes/trips");
@@ -13,7 +15,12 @@ const packageRoutes = require("./routes/packages");
 const profileRoutes = require("./routes/profile");
 
 const app = express();
+// Render sits in front of the app, so trust its forwarded address.
+// Without this, every user would share one rate-limit counter.
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000;
+// Set safer HTTP headers on every response
+app.use(helmet());
 
 // Only these websites may call the API from a browser
 app.use(cors({
