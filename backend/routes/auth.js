@@ -1,13 +1,22 @@
 // routes/auth.js - signup, login, and a "who am I" check
 
 const express = require("express");
+const { rateLimit } = require("express-rate-limit");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const requireAuth = require("../middleware/auth");
 
 const router = express.Router();
-
+// Allow at most 20 login or signup attempts per address every 15 minutes.
+// This slows down password guessing without blocking normal use.
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Please wait 15 minutes and try again." }
+});
 // Create a token that says who the user is. It expires after 7 days.
 function createToken(user) {
   return jwt.sign(
@@ -28,7 +37,7 @@ function publicUser(user) {
 }
 
 // POST /api/auth/signup
-router.post("/signup", async (req, res) => {
+router.post("/signup", authLimiter, async (req, res) => {
   try {
     const { name, email, password, role } = req.body || {};
 
@@ -70,7 +79,7 @@ router.post("/signup", async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post("/login", async (req, res) => {
+router.post("/login", authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body || {};
 
