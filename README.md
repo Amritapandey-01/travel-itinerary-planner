@@ -33,14 +33,14 @@ The app has two roles. Tourists plan their own trips day by day and can copy iti
 - Publish or unpublish packages, so only published packages are visible to tourists
 - Price summary comparing the price per person with the activity costs
 
+
 ## Technologies
 
-- HTML5 and CSS3 (Flexbox, Grid, and print styles)
-- JavaScript (arrow functions, template literals, and array methods such as `filter`, `map`, `reduce`, and `sort`)
-- localStorage for saving data
-- Web Crypto API (SHA-256) for hashing passwords
-- Git and GitHub for version control, and GitHub Pages for hosting
-
+- **Front end:** HTML5, CSS3, and JavaScript, hosted on GitHub Pages
+- **Back end:** Node.js and Express, with JSON Web Tokens for login and bcrypt for password hashing
+- **Database:** MongoDB Atlas, accessed through Mongoose
+- **Security:** route ownership checks, rate limiting on login and signup, and helmet for HTTP headers
+- **Hosting:** the API runs on Render, and the database runs on MongoDB Atlas
 ## Project structure
 
 ```
@@ -70,16 +70,13 @@ travel-itinerary-planner/
 
 ## How to run
 
-Option 1: Open the live demo link above.
+**Option 1: Live site.** Open https://amritapandey-01.github.io/travel-itinerary-planner/. The first request can take about 50 seconds while the free server wakes up.
 
-Option 2: Run it on your computer.
+**Option 2: Run locally.**
 
-1. Clone the repo: `git clone https://github.com/Amritapandey-01/travel-itinerary-planner.git`
-2. Open the folder in VS Code.
-3. Install the **Live Server** extension by Ritwick Dey.
-4. Right-click `index.html` and choose **Open with Live Server**.
-
-Accounts and trips are stored in the browser you use, so they don't carry over between browsers or between the live site and your computer.
+1. Clone the repo and open it in VS Code.
+2. Run `cd backend` and `npm install`.
+3. Create `backend/.env` with:
 
 ## Screenshots
 
@@ -93,9 +90,10 @@ Accounts and trips are stored in the browser you use, so they don't carry over b
 
 ## Limitations
 
-- Passwords are hashed in the browser. A real application stores and checks passwords on a server.
-- Route guards control which pages open, but anyone who edits browser storage can get around them.
-- There is no real booking, payment, or live flight or hotel data. Those need a backend and paid supplier APIs.
+- The free hosting service sleeps after 15 minutes without traffic, so the first request is slow.
+- Rate limits apply per internet address, so many users on one network share a limit.
+- Login tokens are stored in the browser's localStorage. A production app would use secure cookies.
+- No real booking or payment. Those need supplier APIs and a payment gateway.
 - Google Maps links open a search only. The project doesn't use a Maps API key.
 
 ## Future scope
