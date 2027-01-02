@@ -688,3 +688,63 @@ a.map-link::before {
     text-decoration: none;
   }
 }
+#travel-info {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px dashed var(--line);
+}
+
+#travel-info select {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.weather-place,
+.weather-row {
+  margin: 0.3rem 0;
+}
+
+.weather-place a {
+  color: var(--ocean);
+}
+.weather-widget {
+  margin-left: auto;
+  margin-right: 0.8rem;
+  padding: 0.4rem 0.9rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.weather-now {
+  font-weight: 600;
+}
+
+.weather-icon {
+  font-size: 1.15rem;
+  margin-right: 0.35rem;
+}
+
+.weather-sun {
+  font-size: 0.78rem;
+  opacity: 0.92;
+}
+
+.weather-sun a {
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .weather-widget {
+    width: 100%;
+    margin: 0.5rem 0 0;
+    text-align: center;
+  }
+}

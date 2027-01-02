@@ -45,6 +45,7 @@ async function loadTrip() {
     tripDetails.textContent = `${trip.destination} | ${trip.startDate} to ${trip.endDate} | ${countDays(trip.startDate, trip.endDate)} day(s)`;
     fillDayOptions();
     renderDays();
+    showTravelInfo(trip); // weather and currency, from travel-info.js
   } catch (error) {
     notFound.textContent = error.message;
     notFound.classList.remove("hidden");
